@@ -195,3 +195,23 @@ Prediction: prints `48` then `49`, because Janet iterates over string bytes.
 (defn accepts? [input]
   (= (final-state input) :even))
 ```
+
+## 5. Predict, run, and commit
+```
+janet labs/janet-dfa/parity.janet
+```
+Output: `All five DFA checks passed.`
+
+| Input | Prediction | Result |
+|---|---|---|
+| `""` | true | true |
+| `"0"` | true | true |
+| `"1"` | false | false |
+| `"101"` | true | true |
+| `"1011"` | false | false |
+
+Adding `(accepts? "10x")` gave an invalid-input error, because there is no transition for the byte `x` (120). The line was removed before committing.
+
+**Why the empty word is accepted:** no bytes are read, so the DFA stays in the start state `:even`. Zero `1`s is an even number, and `:even` is the accepting state.
+
+**Why reaching `:even` partway is not enough:** a DFA decides only by the state it is in after reading the whole input. For example, `"1011"` is in `:even` after `"101"`, but the last `1` moves it to `:odd`, so the word is rejected.
