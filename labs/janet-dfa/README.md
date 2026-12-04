@@ -145,3 +145,53 @@ The starter is deliberately incomplete. When your implementation is ready, predi
 Then temporarily add `(accepts? "10x")` just above the final `print` line and run again. Expect an invalid-input error. Remove the temporary line before committing. Explain why the empty word accepts, and why reaching `:even` partway through an input is insufficient.
 
 Use the same Git loop: edit, inspect, stage, review, commit and push. On GitHub, open your commit and show your partner the completed transition table and the two functions.
+
+---
+
+# My solutions
+
+## 1. Read and evaluate an expression
+```janet
+(+ 2 (* 3 4))
+```
+Prediction: `14` (the inner call `(* 3 4)` = 12 runs first, then `(+ 2 12)`). Result: `14`.
+
+## 2. Give the current state a name
+```janet
+(def start :even)
+(var state start)
+(set state :odd)
+(= state :even)
+```
+Prediction: `false`. `set` changed `state` to `:odd`, so it is not `:even`. Result: `false`.
+
+## 3. Look up one transition
+```janet
+(def sample-row {48 :even 49 :odd})
+(get sample-row 49)
+```
+Prediction: `:odd`. Key `49` is ASCII `1`. Result: `:odd`.
+
+Completed transition table (a `0` keeps the parity, a `1` flips it):
+```janet
+(def transitions
+  {:even {48 :even 49 :odd}
+   :odd  {48 :odd  49 :even}})
+```
+
+## 4. Read the whole input
+```janet
+(each byte "01" (print byte))
+```
+Prediction: prints `48` then `49`, because Janet iterates over string bytes.
+
+```janet
+(defn final-state [input]
+  (var state start)
+  (each byte input
+    (set state (step state byte)))
+  state)
+
+(defn accepts? [input]
+  (= (final-state input) :even))
+```
